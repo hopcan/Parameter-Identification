@@ -37,7 +37,7 @@ MODELS = {
         "tool_bodies": ["end_link"],
         # 安全策略简化：末端只需高于底座立柱顶（joint1 高约 0.085 m）；
         # 自碰撞由 export 的 collision 检查兜底
-        "base_top_z": 0.085,
+        "base_top_z": 0.12,
         "hw_config": ROOT / "config" / "rebotDM.yaml",
     },
 }
@@ -159,7 +159,7 @@ BIDIR_MIN_OFF = 0.03          # 预偏移有效位移下限 (rad)
 # 2) 末端与桌面高度限制：工具端原点 > BASE_TOP_Z、末端最高点 <= MAX_TOOL_Z，
 #    且 link3..end_link 碰撞网格最低点 > TABLE_SAFE_Z
 BASE_TOP_Z = MODELS[MODEL]["base_top_z"]          # 末端最低安全高度 (m)
-MAX_TOOL_Z = 0.55             # 末端最高安全高度 (m)，None 表示不限
+MAX_TOOL_Z = 0.6             # 末端最高安全高度 (m)，None 表示不限
 TABLE_SAFE_Z = 0.04           # 非底座连杆碰撞网格最低点安全高度 (m)
 # 3) 底座防撞圆柱禁区：腕部/末端低于 BASE_GUARD_Z 时水平半径需 > BASE_GUARD_R
 BASE_GUARD_Z = 0.16           # 底座圆柱禁区高度 (m)
