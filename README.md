@@ -87,7 +87,7 @@ python Static-Parameter-Identification/src/robot_arm_joint_generator.py --model 
 - `--joint-margin`：关节限位内缩余量（默认 `0.06 rad`）
 - `--min-z` / `--max-z`：末端高度范围（默认 `0.12 m` / `0.65 m`，`<=0` 不限）
 - `--max-reach`：最大水平伸出半径（默认 `0.55 m`，`<=0` 不限）
-- `--collision-dist`：自碰撞最小允许距离（默认 `0.005 m`）
+- `--collision-dist`：自碰撞最小允许距离（默认 `0.01 m`）
 - `--headless`：无头模式运行（不弹出 MuJoCo 窗口）
 
 ---
