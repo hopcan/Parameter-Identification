@@ -522,7 +522,7 @@ def main():
     p.add_argument("--joint-margin", type=float, default=0.05,
                    help="关节限位余量 (rad)，默认 0.05")
     p.add_argument("--min-z", type=float, default=None,
-                   help="末端最低安全高度 (m)，默认随模型（0.085）")
+                   help="末端最低安全高度 (m)，默认随模型（0.12）")
     p.add_argument("--max-z", type=float, default=None,
                    help=f"末端最高安全高度 (m)，默认 {R.MAX_TOOL_Z}；<=0 表示不限制")
     p.add_argument("--max-reach", type=float, default=None,

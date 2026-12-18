@@ -85,7 +85,7 @@ python Static-Parameter-Identification/src/robot_arm_joint_generator.py --model 
 - `--qmin` / `--qmax`：6 关节采样下限 / 上限（逗号分隔；默认 1 号关节为 `[-1.4, 1.4]`，其余关节随模型与电机限位）
 - `--hw-config`：电机限位配置 yaml（默认随 `--model` 自动加载 `config/rebotDM.yaml` 或 `config/rebotRS.yaml`，可用 `--no-hw-config` 关闭）
 - `--joint-margin`：关节限位内缩余量（默认 `0.06 rad`）
-- `--min-z` / `--max-z`：末端高度范围（默认 `0.085 m` / `0.65 m`，`<=0` 不限）
+- `--min-z` / `--max-z`：末端高度范围（默认 `0.12 m` / `0.65 m`，`<=0` 不限）
 - `--max-reach`：最大水平伸出半径（默认 `0.55 m`，`<=0` 不限）
 - `--collision-dist`：自碰撞最小允许距离（默认 `0.005 m`）
 - `--headless`：无头模式运行（不弹出 MuJoCo 窗口）

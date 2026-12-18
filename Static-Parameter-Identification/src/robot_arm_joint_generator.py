@@ -22,7 +22,7 @@ MODELS = {
         "dyn_npz": ROOT / "results" / "sim_rs" / "rs_dynamic_records.npz",
         "dyn_center": [0.0, 0.9, 0.9, 0.0, 0.0, 0.0],
         "tool_bodies": ["end_link"],
-        "base_top_z": 0.085,
+        "base_top_z": 0.12,
         "hw_config": ROOT / "config" / "rebotRS.yaml",
     },
     "dm": {
