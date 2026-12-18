@@ -107,7 +107,7 @@ python Static-Parameter-Identification/src/export_hardware_joints.py --model rs
 **重要可改参数与默认值**：
 - `--model`：`dm` 或 `rs`（本脚本默认 `rs`）
 - `--joint-margin`：关节安全余量（默认 `0.05 rad`）
-- `--collision-dist`：自碰撞剔除阈值（默认 `0.005 m`，可按需调大如 `0.01`）
+- `--collision-dist`：自碰撞剔除阈值（默认 `0.02 m`，可按需调大如 `0.025`）
 - `--min-z` / `--max-z` / `--max-reach`：笛卡尔包络限制（默认 `None`，使用模块内置默认值）
 - `--vmax` / `--amax`：轨迹规划峰值速度 / 加速度（默认 `0.5 rad/s` / `1.0 rad/s²`）
 - `--hold`：单点驻留时长（默认 `2.0 s`）
