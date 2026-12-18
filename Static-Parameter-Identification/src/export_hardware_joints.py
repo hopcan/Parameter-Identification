@@ -528,7 +528,7 @@ def main():
     p.add_argument("--max-reach", type=float, default=None,
                    help=f"最大水平伸出半径 (m)，默认 {R.MAX_REACH_R}；<=0 表示不限制")
     p.add_argument("--collision-dist", type=float, default=0.02,
-                   help="自碰撞穿透阈值 (m)，超过即剔除该位形；默认 0.01")
+                   help="自碰撞穿透阈值 (m)，超过即剔除该位形；默认 0.02")
     p.add_argument("--no-collision", action="store_true",
                    help="跳过自碰撞检查")
     p.add_argument("--max-waypoints", type=int, default=None,
