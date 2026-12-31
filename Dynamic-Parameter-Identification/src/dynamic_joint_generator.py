@@ -11,8 +11,8 @@ Identification），一次运行自动生成【训练集 (train)】与【验证�
 
 输出两类文件：
 1. 实机采样轨迹（仅含时间戳与 6 个目标关节角度，适配位置/角度控制机械臂）：
-   - result/generate_traj/<model>_train_traj.{csv,npz}
-   - result/generate_traj/<model>_val_traj.{csv,npz}
+   - RS: result/rs_candidates/rs_{train,val}_traj.{csv,npz}
+   - DM: result/generate_traj/dm_{train,val}_traj.{csv,npz}
 2. 仿真采集数据（用同一条轨迹在 MuJoCo 仿真采集，含 q/qd/qdd/tau_act/tau_rb）：
    - result/sim_<model>/<model>_train_sim_records.{csv,npz}
    - result/sim_<model>/<model>_val_sim_records.{csv,npz}
@@ -1143,7 +1143,9 @@ def run_dynamic_generation(args):
         f"可视化: {'关 (headless)' if args.headless else f'开 ({args.speed:.1f}x)'}"
     )
 
-    traj_dir = Path(args.traj_dir) if args.traj_dir else (ROOT / "result" / "generate_traj")
+    # Do not overwrite the reviewed five-segment RS collection route with a new random plan.
+    default_dir = "rs_candidates" if args.model == "rs" else "generate_traj"
+    traj_dir = Path(args.traj_dir) if args.traj_dir else ROOT / "result" / default_dir
     out_dir = Path(args.output_dir) if args.output_dir else cfg["out_dir"]
     traj_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1351,7 +1353,7 @@ def build_arg_parser():
     )
     parser.add_argument(
         "--traj-dir", type=str, default=None,
-        help="实机关节角度轨迹输出目录（默认: result/generate_traj）",
+        help="实机关节角度轨迹输出目录（默认: RS 用 result/rs_candidates，DM 用 result/generate_traj）",
     )
     return parser
 

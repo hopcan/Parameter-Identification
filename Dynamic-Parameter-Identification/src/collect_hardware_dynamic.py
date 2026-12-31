@@ -22,6 +22,7 @@
 
 import argparse
 import csv
+from hashlib import sha256
 from pathlib import Path
 import time
 
@@ -131,6 +132,16 @@ def load_trajectory(path):
     else:
         times = np.arange(len(q), dtype=np.float64) * 0.02
     return times, q
+
+
+def is_legacy_rs_train(q):
+    """Match the old commands at CSV precision, independent of timing or file format."""
+    if q.shape != (3482, 6):
+        return False
+    commands = np.rint(q * 1e8).astype("<i8")
+    return sha256(commands.tobytes()).hexdigest() == (
+        "a10628f03ecc445a3edbeb7651665288ccc4dd732e8a25d5be2f43684dc79a6b"
+    )
 
 
 def quintic_segment(q_start, q_end, dt, vmax, amax, min_t=0.3):
@@ -341,6 +352,8 @@ def main():
 
     # 1. 读取轨迹并按倍速缩放时间轴
     times, q_traj = load_trajectory(traj_path)
+    if is_rs and is_legacy_rs_train(q_traj):
+        raise SystemExit("拒绝旧版 RS 训练轨迹：第 4 段折叠时有接触风险，请使用仓库新版五段轨迹。")
     times = times / args.speed
     n_orig = len(q_traj)
 

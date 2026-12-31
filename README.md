@@ -253,11 +253,13 @@ python Dynamic-Parameter-Identification/src/dynamic_joint_generator.py --model r
 **重要可改参数与默认值**：
 - `--model`：`dm` 或 `rs`
 - `--headless`：无头模式生成（不弹出 MuJoCo 可视化窗口）
-- 默认输出：实机轨迹 `result/generate_traj/<model>_{train,val}_traj.{csv,npz}`、仿真数据 `result/sim_<model>/<model>_{train,val}_sim_records.{npz,csv}`
+- DM 轨迹默认写入 `result/generate_traj/`，RS 新生成的候选轨迹写入 `result/rs_candidates/`。仿真数据仍写入 `result/sim_<model>/`，对应本次生成的轨迹。
 
 ---
 
 ### 2.2 实机动力学轨迹采集（`Dynamic-Parameter-Identification/src/collect_hardware_dynamic.py`）
+
+**RS 默认采集计划**使用 `result/generate_traj/` 下的五段训练轨迹和独立验证轨迹，无需先执行 2.1。原第 4 段有夹爪座接触连杆的风险，已移除该段及两侧过渡。新生成的候选轨迹须单独复核并通过 `--traj` 指定。[路径变更和离线复核](Dynamic-Parameter-Identification/README.md#rs-默认采集计划)。
 
 #### DM 示例
 ```powershell
