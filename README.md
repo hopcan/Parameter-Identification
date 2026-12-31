@@ -142,12 +142,15 @@ python Static-Parameter-Identification/src/play_hw_static_plan.py --model dm --s
 python Static-Parameter-Identification/src/play_hw_static_plan.py --model rs --speed 8
 ```
 
+随仓库发布的 RS 实机计划 `rs_hw_static_plan.csv` 在 `order=81`（第 82 个姿态，`source_index=38`）将 J3 从 0.32265655 调到 0.38265655 rad，避开负向预偏移时腕部外壳与螺钉的干涉。双向预偏移仍为 ±0.10 rad。原始仿真数据不变，重新导出计划会覆盖这次调整，请复核双向路径。RS 回放与采集均按 0.06 rad 限位余量裁剪预偏移，尤其要注意 `order=32` 的负向预偏移间隙很小。
+
 **重要可改参数与默认值**：
 - `--model`：`dm`（默认）或 `rs`
 - `--speed`：播放倍速（默认 `4.0`）
 - `--hold`：位形停留时间（默认 `1.0 s`）
 - `--vmax` / `--amax`：回放插值速度 / 加速度（默认 `0.5 rad/s` / `1.0 rad/s²`）
 - `--delta`：双向预偏移角度（默认 `0.10 rad`）
+- `--margin`：预偏移位形距关节限位的余量（RS 默认 `0.06 rad`，DM 默认 `0.04 rad`）
 - `--collision-tol`：碰撞检测容差（默认 `0.005 m`）
 - `--check-only`：仅做离线碰撞检查，不打开可视化
 
