@@ -22,10 +22,10 @@ MODELS = {
     "RS": ("reBot-B601-RS_fixend", "ReBot_Arm_RS_sim", "gripper_end", "convert_to_mjcf.py"),
     "DM": ("reBot-B601_DM_fixend", "reBot-DevArm_fixend", "end_link", "convert_dm_to_mjcf.py"),
 }
-# Seeed-Projects/reBot-DevArm, 12bd0fb5fc7aeb0eb3539bb0bf3e4b8de6fb0b4e
+# Seeed-Projects/reBot-DevArm, a5dc7d8b2c822d90ede0bb0dd4796822a998216d
 SOURCES = {
-    "RS": "d85bfa85adde142f526517dd8103f8ab302bbf82dc797ecde833d95bea367f60",
-    "DM": "e88c94e6d5ab9bf3512bfa2b9fe157e683cc6bda0ec024e64fa3c3b674b190eb",
+    "RS": "07706312c70e11c221b4bbfd3d489c99b60e8801a246d32e0da9bebef5197329",
+    "DM": "68c6e4973a6a1c601d364ee621fd29a2ad9868f4a8f2693dff6b7e4f6e0f8445",
 }
 
 
