@@ -8,7 +8,7 @@
 
 1. **多段平滑激励轨迹生成（`src/dynamic_joint_generator.py`）**
    - 生成 $C^2$ 连续的多段周期傅里叶激励轨迹（含 0 位五次多项式平稳起步/回零、自碰撞检测、桌面高度限制、臂展与静重力矩约束）。
-   - 同时导出实机采集用轨迹（`result/generate_traj/`）与 MuJoCo 1:1 仿真验证数据（`result/sim_<model>/`）。
+   - 同时导出候选轨迹（RS 写入 `result/rs_candidates/`，DM 写入 `result/generate_traj/`）与 MuJoCo 1:1 仿真验证数据（`result/sim_<model>/`）。
 2. **实机轨迹流式采集（`src/collect_hardware_dynamic.py`）**
    - **DM**：支持串口（`serial`，默认 `COM16`）与 PCAN（`pcan`），采用 `POS_VEL` 模式采集；
    - **RS**：通过 PCAN（`can0`），采用 `MIT` 模式流式采集，遇大跳变自动五次多项式平滑插值。
@@ -92,7 +92,7 @@ python src\dynamic_joint_generator.py --model dm --headless
 ```
 
 输出文件：
-- 实机轨迹：`result/generate_traj/<model>_{train,val}_traj.{csv,npz}`
+- 候选轨迹：`result/rs_candidates/rs_{train,val}_traj.{csv,npz}` 或 `result/generate_traj/dm_{train,val}_traj.{csv,npz}`
 - 仿真数据：`result/sim_<model>/<model>_{train,val}_sim_records.{npz,csv}`
 
 ---
@@ -100,6 +100,14 @@ python src\dynamic_joint_generator.py --model dm --headless
 ### 步骤 2：实机数据采集
 
 初次上机建议先 `--dry-run` 检查连续性，再用 `--speed 0.5` 慢速试跑确认无碰撞，确认安全后再用 `--speed 1.0` 正式采集。
+
+#### RS 默认采集计划
+
+默认采集读取 `result/generate_traj/`，可跳过步骤 1。原 RS 训练轨迹在第 4 段折叠时，夹爪座可能接触连杆。新版移除原 33–46 秒之间的动作，从第 3 段末端沿原路返回第 2 段中心，再用五次多项式过渡至第 5 段。保留原第 1、2、3、5、6 段，50 Hz 下共 3082 点，时长 61.62 秒。独立验证轨迹仍为 1390 点，时长 27.78 秒。
+
+步骤 1 生成的 RS 候选轨迹与配套仿真记录和这条默认路线相互独立。使用候选轨迹时需单独检查，再通过 `--traj` 指定。采集器按完整关节指令识别并拒绝原版 3482 点训练文件，无法据此判断其他路线是否有碰撞。`--dry-run` 仅检查指令连续性，不验证实机跟踪误差或净空。现有辨识结果沿用历史采集记录，未在这条新路线上重新采集。
+
+在仓库根目录运行 `python -m unittest discover -s tests` 可离线核对默认文件。若需复现转换，将 [47dd8ab 的原始 NPZ](https://github.com/hopcan/Parameter-Identification/blob/47dd8ab91830417381ba6324a2035cef8061201d/Dynamic-Parameter-Identification/result/generate_traj/rs_train_traj.npz) 保存为 `old.npz`，在仓库根目录运行 `python tools/rebuild_rs_train.py old.npz rebuilt`。脚本会校验输入摘要，写入指定目录。
 
 #### RS 示例（PCAN `can0`，MIT 模式）
 ```powershell

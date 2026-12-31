@@ -1,5 +1,19 @@
 # reBot 机械臂静态与动力学参数辨识工程（DM / RS）
 
+## B601 模型版本和离线复核
+
+静态和动态阶段均按 [Seeed reBot-DevArm a5dc7d8](https://github.com/Seeed-Projects/reBot-DevArm/tree/a5dc7d8b2c822d90ede0bb0dd4796822a998216d/Rebot_Arm_description) 的关节坐标、轴向、限位和惯量生成。保留本项目的固定夹爪网格及 `end_link` 名称。两指在零行程锁定，掌座和两指的合成惯量只计入一次。两款模型的无质量随动齿轮不占独立自由度。RS 的 J2、J3 下限均为 0 rad，J4 下限为 −1.57 rad，J6 范围为 ±3.14 rad。采集时仍取模型、硬件配置和采样范围的交集。
+
+已有官方仓库的本地副本时，可在本仓库根目录做只读复核。需要 NumPy、Pinocchio 和 MuJoCo。
+
+```bash
+python tools/sync_b601_models.py ../reBot-DevArm --check
+```
+
+去掉 `--check` 会重建两个阶段的四组固定夹爪 URDF 和 MJCF。工具会核对上游文件摘要，并比较关节范围、末端位姿、重力矩和质量矩阵。它不修改采集记录或辨识文件。
+
+仓库内的实机示例参数和两个 `*_identified.urdf` 由随仓库提供的历史记录离线重新拟合。更新模型后，建议使用本机记录重新运行静态辨识、动态辨识和 URDF 导出。旧抓取点和采集轨迹需要在新坐标系下复核。导出的 URDF 包含等效惯量和关节摩擦；独立重力回归系数和常量偏置保留在 NPZ 中。
+
 本仓库整合了 **ReBot B601-DM (`dm`)** 与 **ReBot B601-RS (`rs`)** 两款 6 轴机械臂的**静态重力参数辨识**与**两阶段动力学参数辨识与轨迹控制**流水线，覆盖：
 1. **阶段一（静态辨识）**：MuJoCo 采样 → 安全过滤/路径规划 → 仿真回放 → 实机双向采集 → 静态重力辨识（**实机结果自动同步至动力学仓库**）→ 重力补偿验证
 2. **阶段二（动力学辨识与控制）**：激励轨迹生成 → 实机轨迹采集 → 两阶段无 CAD 物理可行性 SDP 动力学辨识 → 重力补偿测试 → 100 Hz 测地线 / MoveL 直线控制 → 物理可实现 URDF 导出
@@ -239,11 +253,13 @@ python Dynamic-Parameter-Identification/src/dynamic_joint_generator.py --model r
 **重要可改参数与默认值**：
 - `--model`：`dm` 或 `rs`
 - `--headless`：无头模式生成（不弹出 MuJoCo 可视化窗口）
-- 默认输出：实机轨迹 `result/generate_traj/<model>_{train,val}_traj.{csv,npz}`、仿真数据 `result/sim_<model>/<model>_{train,val}_sim_records.{npz,csv}`
+- DM 轨迹默认写入 `result/generate_traj/`，RS 新生成的候选轨迹写入 `result/rs_candidates/`。仿真数据仍写入 `result/sim_<model>/`，对应本次生成的轨迹。
 
 ---
 
 ### 2.2 实机动力学轨迹采集（`Dynamic-Parameter-Identification/src/collect_hardware_dynamic.py`）
+
+**RS 默认采集计划**使用 `result/generate_traj/` 下的五段训练轨迹和独立验证轨迹，无需先执行 2.1。原第 4 段有夹爪座接触连杆的风险，已移除该段及两侧过渡。新生成的候选轨迹须单独复核并通过 `--traj` 指定。[路径变更和离线复核](Dynamic-Parameter-Identification/README.md#rs-默认采集计划)。
 
 #### DM 示例
 ```powershell
