@@ -167,7 +167,7 @@ def main():
         )
     q = load_plan(path)
     lo, hi = load_hw_limits(args.model)
-    # Match the RS collector's MARGIN, including the clipped J3 approach at order 32.
+    # Match the RS collector's MARGIN and keep the legacy DM playback default.
     margin = args.margin if args.margin is not None else (0.06 if args.model == "rs" else 0.04)
     seq, tags = build_sequence(q, lo, hi, args.delta, margin)
     times, poses = build_schedule(seq, args.hold, args.vmax, args.amax)
