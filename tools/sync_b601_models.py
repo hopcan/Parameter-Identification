@@ -8,6 +8,7 @@ Do not turn an earlier identification into a new measurement.
 import argparse
 from copy import deepcopy
 from hashlib import sha256
+from math import isclose
 from pathlib import Path
 import subprocess
 import sys
@@ -22,10 +23,10 @@ MODELS = {
     "RS": ("reBot-B601-RS_fixend", "ReBot_Arm_RS_sim", "gripper_end", "convert_to_mjcf.py"),
     "DM": ("reBot-B601_DM_fixend", "reBot-DevArm_fixend", "end_link", "convert_dm_to_mjcf.py"),
 }
-# Seeed-Projects/reBot-DevArm, a5dc7d8b2c822d90ede0bb0dd4796822a998216d
+# Seeed-Projects/reBot-DevArm, 1919ee616ff7fbdb773c52b456fd2060cbef45d7
 SOURCES = {
-    "RS": "07706312c70e11c221b4bbfd3d489c99b60e8801a246d32e0da9bebef5197329",
-    "DM": "68c6e4973a6a1c601d364ee621fd29a2ad9868f4a8f2693dff6b7e4f6e0f8445",
+    "RS": "fd95de121e96c9249b1121e06a3beb4c2283a351d1e38266fb2d3679bde3bbc6",
+    "DM": "c1ed4ef81d897c143cf6da80321bee00c2a8c863846bf238aa10c867c1230af8",
 }
 
 
@@ -71,6 +72,14 @@ def adapt(source, arm, path):
         name = link.get("name")
         if name == "end_link":
             inertial = gripper_inertia(source, tcp)
+            # Pinocchio builds can round a transformed product of inertia
+            # differently at the 14th significant digit. Avoid changing the
+            # URDF checksum when the stored tensor already agrees to that precision.
+            tensor = inertial.find("inertia")
+            for key, value in tensor.items():
+                previous = link.find("inertial/inertia").get(key)
+                if previous is not None and isclose(float(previous), float(value), rel_tol=1e-13):
+                    tensor.set(key, previous)
         else:
             inertial = deepcopy(source.find(f"link[@name='{name}']/inertial"))
         link.remove(link.find("inertial"))
@@ -136,7 +145,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify without writing files")
     args = parser.parse_args()
     for arm, (directory, stem, tcp, converter) in MODELS.items():
-        path = args.checkout / "Rebot_Arm_description" / arm / "urdf" / f"ReBot_Arm_{arm}.urdf"
+        path = args.checkout / "reBot_Arm_description" / arm / "urdf" / f"reBot_Arm_{arm}.urdf"
         content = path.read_bytes().replace(b"\r\n", b"\n")
         if sha256(content).hexdigest() != SOURCES[arm]:
             raise ValueError(f"Review the changed upstream {arm} URDF before updating its digest")

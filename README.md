@@ -2,7 +2,7 @@
 
 ## B601 模型版本和离线复核
 
-静态和动态阶段均按 [Seeed reBot-DevArm a5dc7d8](https://github.com/Seeed-Projects/reBot-DevArm/tree/a5dc7d8b2c822d90ede0bb0dd4796822a998216d/Rebot_Arm_description) 的关节坐标、轴向、限位和惯量生成。保留本项目的固定夹爪网格及 `end_link` 名称。两指在零行程锁定，掌座和两指的合成惯量只计入一次。两款模型的无质量随动齿轮不占独立自由度。RS 的 J2、J3 下限均为 0 rad，J4 下限为 −1.57 rad，J6 范围为 ±3.14 rad。采集时仍取模型、硬件配置和采样范围的交集。
+静态和动态阶段均按 [Seeed reBot-DevArm 1919ee6](https://github.com/Seeed-Projects/reBot-DevArm/tree/1919ee616ff7fbdb773c52b456fd2060cbef45d7/reBot_Arm_description) 的关节坐标、轴向、限位和惯量生成。保留本项目的固定夹爪网格及 `end_link` 名称。两指在零行程锁定，掌座和两指的合成惯量只计入一次。两款模型的无质量随动齿轮不占独立自由度。RS 的 J2、J3 下限均为 0 rad，J4 下限为 −1.57 rad，J6 范围为 ±3.14 rad。采集时仍取模型、硬件配置和采样范围的交集。
 
 已有官方仓库的本地副本时，可在本仓库根目录做只读复核。需要 NumPy、Pinocchio 和 MuJoCo。
 
