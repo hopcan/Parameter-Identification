@@ -148,8 +148,8 @@ def main():
                    help="位形间过渡的峰值关节加速度 (rad/s²)，默认 1.0")
     p.add_argument("--delta", type=float, default=0.10,
                    help="双向采集的预偏移量 (rad)，默认 0.10")
-    p.add_argument("--margin", type=float, default=0.04,
-                   help="预偏移位形距实机限位的余量 (rad)，默认 0.04")
+    p.add_argument("--margin", type=float,
+                   help="预偏移位形距实机限位的余量 (rad)，默认 RS 0.06、DM 0.04")
     p.add_argument("--check-only", action="store_true",
                    help="只做自碰撞检查并退出，不打开 viewer")
     p.add_argument("--collision-tol", type=float, default=0.005,
@@ -167,7 +167,9 @@ def main():
         )
     q = load_plan(path)
     lo, hi = load_hw_limits(args.model)
-    seq, tags = build_sequence(q, lo, hi, args.delta, args.margin)
+    # Match the RS collector's MARGIN and keep the legacy DM playback default.
+    margin = args.margin if args.margin is not None else (0.06 if args.model == "rs" else 0.04)
+    seq, tags = build_sequence(q, lo, hi, args.delta, margin)
     times, poses = build_schedule(seq, args.hold, args.vmax, args.amax)
     print(f"[回放] {args.model} {path.name}：{len(q)} 个位形，"
           f"双向展开后 {len(seq)} 个动作"

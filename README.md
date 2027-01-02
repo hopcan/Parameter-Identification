@@ -2,7 +2,7 @@
 
 ## B601 模型版本和离线复核
 
-静态和动态阶段均按 [Seeed reBot-DevArm a5dc7d8](https://github.com/Seeed-Projects/reBot-DevArm/tree/a5dc7d8b2c822d90ede0bb0dd4796822a998216d/Rebot_Arm_description) 的关节坐标、轴向、限位和惯量生成。保留本项目的固定夹爪网格及 `end_link` 名称。两指在零行程锁定，掌座和两指的合成惯量只计入一次。两款模型的无质量随动齿轮不占独立自由度。RS 的 J2、J3 下限均为 0 rad，J4 下限为 −1.57 rad，J6 范围为 ±3.14 rad。采集时仍取模型、硬件配置和采样范围的交集。
+静态和动态阶段均按 [Seeed reBot-DevArm 1919ee6](https://github.com/Seeed-Projects/reBot-DevArm/tree/1919ee616ff7fbdb773c52b456fd2060cbef45d7/reBot_Arm_description) 的关节坐标、轴向、限位和惯量生成。保留本项目的固定夹爪网格及 `end_link` 名称。两指在零行程锁定，掌座和两指的合成惯量只计入一次。两款模型的无质量随动齿轮不占独立自由度。RS 的 J2、J3 下限均为 0 rad，J4 下限为 −1.57 rad，J6 范围为 ±3.14 rad。采集时仍取模型、硬件配置和采样范围的交集。
 
 已有官方仓库的本地副本时，可在本仓库根目录做只读复核。需要 NumPy、Pinocchio 和 MuJoCo。
 
@@ -142,12 +142,25 @@ python Static-Parameter-Identification/src/play_hw_static_plan.py --model dm --s
 python Static-Parameter-Identification/src/play_hw_static_plan.py --model rs --speed 8
 ```
 
+两份 `*_hw_static_plan.csv` 均保留原有顺序和 ±0.10 rad 双向预偏移。下表列出为改善净空而调整的采样目标。`order` 从 0 开始计数。
+
+| 机型 | order | source_index | 调整的关节 | 原值 → 新值（rad） | 需复核的位置 |
+| --- | --- | --- | --- | --- | --- |
+| RS | 32 | 44 | J3 | 0.13375464 → 0.19375464 | 负向预偏移时，腕部外壳靠近电机外壳 |
+| RS | 81 | 38 | J3 | 0.32265655 → 0.38265655 | 负向预偏移时，腕部外壳靠近螺钉 |
+| DM | 93 | 69 | J5 | 0.81685771 → 0.97685771 | 从 92 到 93 的正向预偏移位途中，夹爪底座靠近 link1 |
+
+采集器按 0.06 rad 的关节限位余量裁剪预偏移。RS 回放默认使用该值，DM 回放时可传 `--margin 0.06` 来复现采集器的预偏移位。DM 采集器分别下发各轴目标，实际转场可能与回放插值不同。
+
+重新导出计划会覆盖这些调整。原始仿真数据、历史轨迹和实测记录保持不变。切换计划后请重新核对双向接近、转场和回零的净空，并分开保存不同计划的采集数据。
+
 **重要可改参数与默认值**：
 - `--model`：`dm`（默认）或 `rs`
 - `--speed`：播放倍速（默认 `4.0`）
 - `--hold`：位形停留时间（默认 `1.0 s`）
 - `--vmax` / `--amax`：回放插值速度 / 加速度（默认 `0.5 rad/s` / `1.0 rad/s²`）
 - `--delta`：双向预偏移角度（默认 `0.10 rad`）
+- `--margin`：预偏移位形距关节限位的余量（RS 默认 `0.06 rad`，DM 默认 `0.04 rad`）
 - `--collision-tol`：碰撞检测容差（默认 `0.005 m`）
 - `--check-only`：仅做离线碰撞检查，不打开可视化
 
